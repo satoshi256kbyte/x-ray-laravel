@@ -5,6 +5,7 @@ import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 
 export interface XrayEcsStackProps extends cdk.StackProps {
@@ -36,7 +37,8 @@ export class XrayEcsStack extends cdk.Stack {
     const taskRole = new iam.Role(this, 'TaskRole', {
       assumedBy: new iam.ServicePrincipal('ecs-tasks.amazonaws.com'),
       managedPolicies: [
-        iam.ManagedPolicy.fromAwsManagedPolicyName('AWSXRayDaemonWriteAccess')
+        iam.ManagedPolicy.fromAwsManagedPolicyName('AWSXRayDaemonWriteAccess'),
+        iam.ManagedPolicy.fromAwsManagedPolicyName('CloudWatchAgentServerPolicy')
       ],
       inlinePolicies: {
         DynamoDBAccess: new iam.PolicyDocument({
@@ -73,16 +75,20 @@ export class XrayEcsStack extends cdk.Stack {
     // Apply removal policy to task definition
     taskDefinition.applyRemovalPolicy(cdk.RemovalPolicy.DESTROY);
 
-    // X-Ray Sidecar
-    taskDefinition.addContainer('xray-daemon', {
-      image: ecs.ContainerImage.fromRegistry('amazon/aws-xray-daemon:latest'),
+    // AWS OpenTelemetry Collector Sidecar
+    const otelCollector = taskDefinition.addContainer('aws-otel-collector', {
+      image: ecs.ContainerImage.fromRegistry('public.ecr.aws/aws-observability/aws-otel-collector:latest'),
       memoryReservationMiB: 256,
       cpu: 32,
-      portMappings: [{ 
-        containerPort: 2000, 
-        protocol: ecs.Protocol.UDP 
-      }],
-      logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'xray' })
+      command: ['--config=/etc/ecs/ecs-xray.yaml'],
+      logging: ecs.LogDrivers.awsLogs({ 
+        streamPrefix: 'ecs',
+        logGroup: new logs.LogGroup(this, 'OtelCollectorLogGroup', {
+          logGroupName: '/ecs/xray-ecs-laravel-otel-collector',
+          removalPolicy: cdk.RemovalPolicy.DESTROY
+        })
+      }),
+      essential: true
     });
 
     // App Container
@@ -92,10 +98,22 @@ export class XrayEcsStack extends cdk.Stack {
       cpu: 192,
       portMappings: [{ containerPort: 80 }],
       environment: {
-        AWS_XRAY_DAEMON_ADDRESS: 'xray-daemon:2000',
         DYNAMODB_TABLE: table.tableName
       },
-      logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'app' })
+      logging: ecs.LogDrivers.awsLogs({ 
+        streamPrefix: 'ecs',
+        logGroup: new logs.LogGroup(this, 'AppLogGroup', {
+          logGroupName: '/ecs/xray-ecs-laravel-app',
+          removalPolicy: cdk.RemovalPolicy.DESTROY
+        })
+      }),
+      essential: true
+    });
+
+    // App depends on OTel collector
+    appContainer.addContainerDependencies({
+      container: otelCollector,
+      condition: ecs.ContainerDependencyCondition.START
     });
 
     // ECS Service
