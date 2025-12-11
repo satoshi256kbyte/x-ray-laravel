@@ -61,7 +61,7 @@ export class XrayEcsStack extends cdk.Stack {
     // Task Definition
     const taskDefinition = new ecs.FargateTaskDefinition(this, 'TaskDef', {
       memoryLimitMiB: 1024,
-      cpu: 512,
+      cpu: 256,
       taskRole,
       executionRole,
       runtimePlatform: {
@@ -76,21 +76,23 @@ export class XrayEcsStack extends cdk.Stack {
     // X-Ray Sidecar
     taskDefinition.addContainer('xray-daemon', {
       image: ecs.ContainerImage.fromRegistry('amazon/aws-xray-daemon:latest'),
-      memoryLimitMiB: 256,
+      memoryReservationMiB: 256,
       cpu: 32,
-      portMappings: [{ containerPort: 2000, protocol: ecs.Protocol.UDP }],
+      portMappings: [{ 
+        containerPort: 2000, 
+        protocol: ecs.Protocol.UDP 
+      }],
       logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'xray' })
     });
 
     // App Container
     const appContainer = taskDefinition.addContainer('app', {
       image: ecs.ContainerImage.fromRegistry('202633084296.dkr.ecr.ap-northeast-1.amazonaws.com/laravel-xray:latest'),
-      memoryLimitMiB: 768,
-      cpu: 480,
+      memoryReservationMiB: 512,
+      cpu: 192,
       portMappings: [{ containerPort: 80 }],
       environment: {
-        AWS_XRAY_TRACING_NAME: 'laravel-app',
-        AWS_XRAY_DAEMON_ADDRESS: 'localhost:2000',
+        AWS_XRAY_DAEMON_ADDRESS: 'xray-daemon:2000',
         DYNAMODB_TABLE: table.tableName
       },
       logging: ecs.LogDrivers.awsLogs({ streamPrefix: 'app' })
