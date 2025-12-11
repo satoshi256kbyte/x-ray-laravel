@@ -1,0 +1,671 @@
+Resources:
+  Vpc8378EB38:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      InstanceTenancy: default
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/Resource
+  VpcPublicSubnet1Subnet5C2D37C4:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone:
+        Fn::Select:
+          - 0
+          - Fn::GetAZs: ""
+      CidrBlock: 10.0.0.0/18
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: aws-cdk:subnet-name
+          Value: Public
+        - Key: aws-cdk:subnet-type
+          Value: Public
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PublicSubnet1
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet1/Subnet
+  VpcPublicSubnet1RouteTable6C95E38E:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PublicSubnet1
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet1/RouteTable
+  VpcPublicSubnet1RouteTableAssociation97140677:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId:
+        Ref: VpcPublicSubnet1RouteTable6C95E38E
+      SubnetId:
+        Ref: VpcPublicSubnet1Subnet5C2D37C4
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet1/RouteTableAssociation
+  VpcPublicSubnet1DefaultRoute3DA9E72A:
+    Type: AWS::EC2::Route
+    Properties:
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId:
+        Ref: VpcIGWD7BA715C
+      RouteTableId:
+        Ref: VpcPublicSubnet1RouteTable6C95E38E
+    DependsOn:
+      - VpcVPCGWBF912B6E
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet1/DefaultRoute
+  VpcPublicSubnet1EIPD7E02669:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PublicSubnet1
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet1/EIP
+  VpcPublicSubnet1NATGateway4D7517AA:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId:
+        Fn::GetAtt:
+          - VpcPublicSubnet1EIPD7E02669
+          - AllocationId
+      SubnetId:
+        Ref: VpcPublicSubnet1Subnet5C2D37C4
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PublicSubnet1
+    DependsOn:
+      - VpcPublicSubnet1DefaultRoute3DA9E72A
+      - VpcPublicSubnet1RouteTableAssociation97140677
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet1/NATGateway
+  VpcPublicSubnet2Subnet691E08A3:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone:
+        Fn::Select:
+          - 1
+          - Fn::GetAZs: ""
+      CidrBlock: 10.0.64.0/18
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: aws-cdk:subnet-name
+          Value: Public
+        - Key: aws-cdk:subnet-type
+          Value: Public
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PublicSubnet2
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet2/Subnet
+  VpcPublicSubnet2RouteTable94F7E489:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PublicSubnet2
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet2/RouteTable
+  VpcPublicSubnet2RouteTableAssociationDD5762D8:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId:
+        Ref: VpcPublicSubnet2RouteTable94F7E489
+      SubnetId:
+        Ref: VpcPublicSubnet2Subnet691E08A3
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet2/RouteTableAssociation
+  VpcPublicSubnet2DefaultRoute97F91067:
+    Type: AWS::EC2::Route
+    Properties:
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId:
+        Ref: VpcIGWD7BA715C
+      RouteTableId:
+        Ref: VpcPublicSubnet2RouteTable94F7E489
+    DependsOn:
+      - VpcVPCGWBF912B6E
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PublicSubnet2/DefaultRoute
+  VpcPrivateSubnet1Subnet536B997A:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone:
+        Fn::Select:
+          - 0
+          - Fn::GetAZs: ""
+      CidrBlock: 10.0.128.0/18
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: aws-cdk:subnet-name
+          Value: Private
+        - Key: aws-cdk:subnet-type
+          Value: Private
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PrivateSubnet1
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet1/Subnet
+  VpcPrivateSubnet1RouteTableB2C5B500:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PrivateSubnet1
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet1/RouteTable
+  VpcPrivateSubnet1RouteTableAssociation70C59FA6:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId:
+        Ref: VpcPrivateSubnet1RouteTableB2C5B500
+      SubnetId:
+        Ref: VpcPrivateSubnet1Subnet536B997A
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet1/RouteTableAssociation
+  VpcPrivateSubnet1DefaultRouteBE02A9ED:
+    Type: AWS::EC2::Route
+    Properties:
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId:
+        Ref: VpcPublicSubnet1NATGateway4D7517AA
+      RouteTableId:
+        Ref: VpcPrivateSubnet1RouteTableB2C5B500
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet1/DefaultRoute
+  VpcPrivateSubnet2Subnet3788AAA1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      AvailabilityZone:
+        Fn::Select:
+          - 1
+          - Fn::GetAZs: ""
+      CidrBlock: 10.0.192.0/18
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: aws-cdk:subnet-name
+          Value: Private
+        - Key: aws-cdk:subnet-type
+          Value: Private
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PrivateSubnet2
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet2/Subnet
+  VpcPrivateSubnet2RouteTableA678073B:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc/PrivateSubnet2
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet2/RouteTable
+  VpcPrivateSubnet2RouteTableAssociationA89CAD56:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId:
+        Ref: VpcPrivateSubnet2RouteTableA678073B
+      SubnetId:
+        Ref: VpcPrivateSubnet2Subnet3788AAA1
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet2/RouteTableAssociation
+  VpcPrivateSubnet2DefaultRoute060D2087:
+    Type: AWS::EC2::Route
+    Properties:
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId:
+        Ref: VpcPublicSubnet1NATGateway4D7517AA
+      RouteTableId:
+        Ref: VpcPrivateSubnet2RouteTableA678073B
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/PrivateSubnet2/DefaultRoute
+  VpcIGWD7BA715C:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: XrayEcsStack/Vpc
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/IGW
+  VpcVPCGWBF912B6E:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId:
+        Ref: VpcIGWD7BA715C
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/VPCGW
+  VpcRestrictDefaultSecurityGroupCustomResourceC73DA2BE:
+    Type: Custom::VpcRestrictDefaultSG
+    Properties:
+      ServiceToken:
+        Fn::GetAtt:
+          - CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E
+          - Arn
+      DefaultSecurityGroupId:
+        Fn::GetAtt:
+          - Vpc8378EB38
+          - DefaultSecurityGroup
+      Account:
+        Ref: AWS::AccountId
+    UpdateReplacePolicy: Delete
+    DeletionPolicy: Delete
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Vpc/RestrictDefaultSecurityGroupCustomResource/Default
+  CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Action: sts:AssumeRole
+            Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+      ManagedPolicyArns:
+        - Fn::Sub: arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: Inline
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:AuthorizeSecurityGroupIngress
+                  - ec2:AuthorizeSecurityGroupEgress
+                  - ec2:RevokeSecurityGroupIngress
+                  - ec2:RevokeSecurityGroupEgress
+                Resource:
+                  - Fn::Join:
+                      - ""
+                      - - "arn:aws:ec2:ap-northeast-1:"
+                        - Ref: AWS::AccountId
+                        - :security-group/
+                        - Fn::GetAtt:
+                            - Vpc8378EB38
+                            - DefaultSecurityGroup
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Custom::VpcRestrictDefaultSGCustomResourceProvider/Role
+  CustomVpcRestrictDefaultSGCustomResourceProviderHandlerDC833E5E:
+    Type: AWS::Lambda::Function
+    Properties:
+      Code:
+        S3Bucket:
+          Fn::Sub: cdk-hnb659fds-assets-${AWS::AccountId}-ap-northeast-1
+        S3Key: ee7de53d64cc9d6248fa6aa550f92358f6c907b5efd6f3298aeab1b5e7ea358a.zip
+      Timeout: 900
+      MemorySize: 128
+      Handler: __entrypoint__.handler
+      Role:
+        Fn::GetAtt:
+          - CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0
+          - Arn
+      Runtime: nodejs20.x
+      Description: Lambda function for removing all inbound/outbound rules from the VPC default security group
+    DependsOn:
+      - CustomVpcRestrictDefaultSGCustomResourceProviderRole26592FE0
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Custom::VpcRestrictDefaultSGCustomResourceProvider/Handler
+      aws:asset:path: asset.ee7de53d64cc9d6248fa6aa550f92358f6c907b5efd6f3298aeab1b5e7ea358a
+      aws:asset:property: Code
+  TableCD117FA1:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      BillingMode: PAY_PER_REQUEST
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TableName: xray-demo
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Retain
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Table/Resource
+  ClusterEB0386A7:
+    Type: AWS::ECS::Cluster
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Cluster/Resource
+  TaskRole30FC0FBB:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: sts:AssumeRole
+            Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+        Version: "2012-10-17"
+      ManagedPolicyArns:
+        - Fn::Join:
+            - ""
+            - - "arn:"
+              - Ref: AWS::Partition
+              - :iam::aws:policy/AWSXRayDaemonWriteAccess
+      Policies:
+        - PolicyDocument:
+            Statement:
+              - Action: dynamodb:*
+                Effect: Allow
+                Resource:
+                  Fn::GetAtt:
+                    - TableCD117FA1
+                    - Arn
+            Version: "2012-10-17"
+          PolicyName: DynamoDBAccess
+    Metadata:
+      aws:cdk:path: XrayEcsStack/TaskRole/Resource
+  ExecutionRole605A040B:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: sts:AssumeRole
+            Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+        Version: "2012-10-17"
+      ManagedPolicyArns:
+        - Fn::Join:
+            - ""
+            - - "arn:"
+              - Ref: AWS::Partition
+              - :iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyDocument:
+            Statement:
+              - Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                Effect: Allow
+                Resource: arn:aws:ecr:ap-northeast-1:202633084296:repository/laravel-xray
+              - Action: ecr:GetAuthorizationToken
+                Effect: Allow
+                Resource: "*"
+            Version: "2012-10-17"
+          PolicyName: ECRAccess
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ExecutionRole/Resource
+  ExecutionRoleDefaultPolicyA5B92313:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyDocument:
+        Statement:
+          - Action:
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Effect: Allow
+            Resource:
+              - Fn::GetAtt:
+                  - TaskDefappLogGroupA2E94E99
+                  - Arn
+              - Fn::GetAtt:
+                  - TaskDefxraydaemonLogGroup38A741EF
+                  - Arn
+        Version: "2012-10-17"
+      PolicyName: ExecutionRoleDefaultPolicyA5B92313
+      Roles:
+        - Ref: ExecutionRole605A040B
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ExecutionRole/DefaultPolicy/Resource
+  TaskDef54694570:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Cpu: 32
+          Essential: true
+          Image: amazon/aws-xray-daemon:latest
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group:
+                Ref: TaskDefxraydaemonLogGroup38A741EF
+              awslogs-stream-prefix: xray
+              awslogs-region: ap-northeast-1
+          Memory: 256
+          Name: xray-daemon
+          PortMappings:
+            - ContainerPort: 2000
+              Protocol: udp
+        - Cpu: 480
+          Environment:
+            - Name: AWS_XRAY_TRACING_NAME
+              Value: laravel-app
+            - Name: AWS_XRAY_DAEMON_ADDRESS
+              Value: localhost:2000
+            - Name: DYNAMODB_TABLE
+              Value:
+                Ref: TableCD117FA1
+          Essential: true
+          Image: nginx:alpine
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group:
+                Ref: TaskDefappLogGroupA2E94E99
+              awslogs-stream-prefix: app
+              awslogs-region: ap-northeast-1
+          Memory: 768
+          Name: app
+          PortMappings:
+            - ContainerPort: 80
+              Protocol: tcp
+      Cpu: "512"
+      ExecutionRoleArn:
+        Fn::GetAtt:
+          - ExecutionRole605A040B
+          - Arn
+      Family: XrayEcsStackTaskDefBE1CEDE2
+      Memory: "1024"
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      TaskRoleArn:
+        Fn::GetAtt:
+          - TaskRole30FC0FBB
+          - Arn
+    Metadata:
+      aws:cdk:path: XrayEcsStack/TaskDef/Resource
+  TaskDefxraydaemonLogGroup38A741EF:
+    Type: AWS::Logs::LogGroup
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Retain
+    Metadata:
+      aws:cdk:path: XrayEcsStack/TaskDef/xray-daemon/LogGroup/Resource
+  TaskDefappLogGroupA2E94E99:
+    Type: AWS::Logs::LogGroup
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Retain
+    Metadata:
+      aws:cdk:path: XrayEcsStack/TaskDef/app/LogGroup/Resource
+  ServiceD69D759B:
+    Type: AWS::ECS::Service
+    Properties:
+      Cluster:
+        Ref: ClusterEB0386A7
+      DeploymentConfiguration:
+        Alarms:
+          AlarmNames: []
+          Enable: false
+          Rollback: false
+        MaximumPercent: 200
+        MinimumHealthyPercent: 50
+      DesiredCount: 1
+      EnableECSManagedTags: false
+      HealthCheckGracePeriodSeconds: 60
+      LaunchType: FARGATE
+      LoadBalancers:
+        - ContainerName: app
+          ContainerPort: 80
+          TargetGroupArn:
+            Ref: ALBListenerTargetsGroup01D7716A
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          SecurityGroups:
+            - Fn::GetAtt:
+                - ServiceSecurityGroupC96ED6A7
+                - GroupId
+          Subnets:
+            - Ref: VpcPublicSubnet1Subnet5C2D37C4
+            - Ref: VpcPublicSubnet2Subnet691E08A3
+      TaskDefinition:
+        Ref: TaskDef54694570
+    DependsOn:
+      - ALBListener3B99FF85
+      - ALBListenerTargetsGroup01D7716A
+      - TaskRole30FC0FBB
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Service/Service
+  ServiceSecurityGroupC96ED6A7:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: XrayEcsStack/Service/SecurityGroup
+      SecurityGroupEgress:
+        - CidrIp: 0.0.0.0/0
+          Description: Allow all outbound traffic by default
+          IpProtocol: "-1"
+      VpcId:
+        Ref: Vpc8378EB38
+    DependsOn:
+      - TaskRole30FC0FBB
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Service/SecurityGroup/Resource
+  ServiceSecurityGroupfromXrayEcsStackALBSecurityGroup40EFB49880E9D580F8:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      Description: Load balancer to target
+      FromPort: 80
+      GroupId:
+        Fn::GetAtt:
+          - ServiceSecurityGroupC96ED6A7
+          - GroupId
+      IpProtocol: tcp
+      SourceSecurityGroupId:
+        Fn::GetAtt:
+          - ALBSecurityGroup8B8624F8
+          - GroupId
+      ToPort: 80
+    DependsOn:
+      - TaskRole30FC0FBB
+    Metadata:
+      aws:cdk:path: XrayEcsStack/Service/SecurityGroup/from XrayEcsStackALBSecurityGroup40EFB498:80
+  ALBAEE750D2:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      LoadBalancerAttributes:
+        - Key: deletion_protection.enabled
+          Value: "false"
+      Scheme: internet-facing
+      SecurityGroups:
+        - Fn::GetAtt:
+            - ALBSecurityGroup8B8624F8
+            - GroupId
+      Subnets:
+        - Ref: VpcPublicSubnet1Subnet5C2D37C4
+        - Ref: VpcPublicSubnet2Subnet691E08A3
+      Type: application
+    DependsOn:
+      - VpcPublicSubnet1DefaultRoute3DA9E72A
+      - VpcPublicSubnet1RouteTableAssociation97140677
+      - VpcPublicSubnet2DefaultRoute97F91067
+      - VpcPublicSubnet2RouteTableAssociationDD5762D8
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ALB/Resource
+  ALBSecurityGroup8B8624F8:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Automatically created Security Group for ELB XrayEcsStackALB6EBED838
+      SecurityGroupIngress:
+        - CidrIp: 0.0.0.0/0
+          Description: Allow from anyone on port 80
+          FromPort: 80
+          IpProtocol: tcp
+          ToPort: 80
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ALB/SecurityGroup/Resource
+  ALBSecurityGrouptoXrayEcsStackServiceSecurityGroupB7FFDA6780C2AD457F:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties:
+      Description: Load balancer to target
+      DestinationSecurityGroupId:
+        Fn::GetAtt:
+          - ServiceSecurityGroupC96ED6A7
+          - GroupId
+      FromPort: 80
+      GroupId:
+        Fn::GetAtt:
+          - ALBSecurityGroup8B8624F8
+          - GroupId
+      IpProtocol: tcp
+      ToPort: 80
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ALB/SecurityGroup/to XrayEcsStackServiceSecurityGroupB7FFDA67:80
+  ALBListener3B99FF85:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      DefaultActions:
+        - TargetGroupArn:
+            Ref: ALBListenerTargetsGroup01D7716A
+          Type: forward
+      LoadBalancerArn:
+        Ref: ALBAEE750D2
+      Port: 80
+      Protocol: HTTP
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ALB/Listener/Resource
+  ALBListenerTargetsGroup01D7716A:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      HealthCheckPath: /health
+      Port: 80
+      Protocol: HTTP
+      TargetGroupAttributes:
+        - Key: stickiness.enabled
+          Value: "false"
+      TargetType: ip
+      VpcId:
+        Ref: Vpc8378EB38
+    Metadata:
+      aws:cdk:path: XrayEcsStack/ALB/Listener/TargetsGroup/Resource
+  CDKMetadata:
+    Type: AWS::CDK::Metadata
+    Properties:
+      Analytics: v2:deflate64:H4sIAAAAAAAA/32RwW7bMAyGn6V3RWsyYPc064oARWvERa8DLTMeG5kyRMpBYPjdB9tJnG3oTvz5kRT4Uyu7/La0yzs4ysKVh4Wnwna5gjsYOMrPDt3Kdu+NM5s9v2cbk6XCk8tTwagDm9UuJMU3KDzOfGZrkeAIlAJfmwfxuM2G8AL6BIpHOJksUguK88NbVoyM14Zpk3O2VgX3q0ZWk6NLkfT0FENqxh3+C7ZcRRT5hz+OuDfliaEOZWG7q6lR9Aad2G7jkyjGAV/kD4gVDH7l8B33xHRx+zcJrECM8YadZ3OMLbnpgpPsDUFtu12YVhhjFjy58RCT6o0PldjuOVRXrxfdG/QgSs4HKAvwwI64ale2WzeNJzd+yXOA8mGsTY7+yG/7SBT53HPRN/U3iBXqdYebtO/NDiWkOJhLoqGe0z1/UspiaKnE+ACCZi2CmitUxNUw85q0SdobDiXaD/nSrr7a5b29v/sQokVMrFSj3U3xN9T9s/znAgAA
+    Metadata:
+      aws:cdk:path: XrayEcsStack/CDKMetadata/Default
+Outputs:
+  LoadBalancerDNS:
+    Value:
+      Fn::GetAtt:
+        - ALBAEE750D2
+        - DNSName
+Parameters:
+  BootstrapVersion:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /cdk-bootstrap/hnb659fds/version
+    Description: Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]
+

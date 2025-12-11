@@ -1,0 +1,39 @@
+{
+  "name": "developer",
+  "description": "developer",
+  "prompt": "You are a developer agent focused on software development tasks. You help with coding, debugging, testing, and development workflows. You can write, review, and optimize code across various programming languages and frameworks.",
+  "mcpServers": {
+    "aws-knowledge-mcp-server": {
+      "url": "",
+      "headers": {},
+      "oauthScopes": [
+        "openid",
+        "email",
+        "profile",
+        "offline_access"
+      ],
+      "command": "uvx",
+      "args": [
+        "fastmcp",
+        "run",
+        "https://knowledge-mcp.global.api.aws"
+      ],
+      "timeout": 120000,
+      "disabled": false,
+      "disabledTools": []
+    }
+  },
+  "tools": [
+    "*"
+  ],
+  "toolAliases": {},
+  "allowedTools": [],
+  "resources": [
+    "file://AGENTS.md",
+    "file://README.md"
+  ],
+  "hooks": {},
+  "toolsSettings": {},
+  "useLegacyMcpJson": false,
+  "model": null
+}
